@@ -32,6 +32,18 @@ def test_malformed_url_link(url, base_url):
     assert types.pop(0) == b'/URI'
 
 
+def test_failed_data_url_image_log_is_shortened():
+    # Regression test for #3079: logs must not contain the image content.
+    payload = 'A' * 100_000
+    with capture_logs() as logs:
+        FakeHTML(
+            string=f'<img src="data:image/png;base64,{payload}">').write_pdf()
+
+    assert len(logs) == 1
+    assert payload not in logs[0]
+    assert 'data:image/png;base64,… (100000 characters)' in logs[0]
+
+
 @assert_no_logs
 def test_base_url_in_var():
     # Regression test for #2789.
